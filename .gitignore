@@ -1,0 +1,21 @@
+# Segredos e configuração local
+local.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+secrets.properties
+
+# Build
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE e sistema operacional
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
