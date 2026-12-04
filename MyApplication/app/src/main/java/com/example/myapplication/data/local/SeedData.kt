@@ -8,10 +8,8 @@ import com.example.myapplication.data.local.entity.Produto
  * Os nomes e preços são inventados, só para demonstração — não são produtos reais
  * da Vinheria Agnello.
  *
- * Atenção: este objeto ainda NÃO é usado por nenhuma tela. A MainActivity.kt hoje
- * é o template do Android Studio e não usa o Room. Para ligar o seed, falta:
- * Repository + ViewModel, uma tela de listagem ligada ao Room e a chamada de
- * seed na primeira abertura (ver "O que ainda falta" no README).
+ * Usado por `ProdutoRepository.seedIfEmpty()`: os 5 produtos são inseridos
+ * quando a tabela está vazia, e a lista é exibida na Home pela `ProdutoListScreen`.
  */
 object SeedData {
     val produtos: List<Produto> = listOf(
