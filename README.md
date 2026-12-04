@@ -7,6 +7,7 @@ Módulo Android do projeto **Vinheria Agnello** (FIAP 3ESOA). Esta entrega é a 
 - **`Produto.kt`** — entidade que mapeia o vinho do servidor: `id`, `nome`, `tipo`, `safra` (aceita `"2022"` ou `"NV"`), `quantidade` e `preco`.
 - **`ProdutoDao.kt`** — operações de CRUD `suspend` (coroutines) e listagem por `Flow`, para atualização reativa da UI.
 - **`AppDatabase.kt`** — instância central do Room, com versionamento do schema.
+- **`SeedData.kt`** — dados de exemplo (fictícios) prontos para popular o banco na primeira abertura. Ainda não é usado por nenhuma tela — ver "O que ainda falta" abaixo.
 - **KSP** para geração de código e **Room 2.8.4** sobre SQLite.
 - Tela base em **Kotlin + Jetpack Compose (Material 3)** com `NavigationSuiteScaffold`.
 
@@ -16,7 +17,7 @@ Módulo Android do projeto **Vinheria Agnello** (FIAP 3ESOA). Esta entrega é a 
 MyApplication/
 ├── app/src/main/java/com/example/myapplication/
 │   ├── MainActivity.kt
-│   ├── data/local/           # AppDatabase, DAO e entidade
+│   ├── data/local/           # AppDatabase, DAO, entidade e seed de exemplo
 │   └── ui/theme/             # cores, tipografia e tema Material 3
 ├── app/build.gradle.kts      # dependências e plugins
 └── gradle/libs.versions.toml # version catalog
@@ -33,6 +34,25 @@ cd MyApplication
 ```
 
 Ou abra a pasta `MyApplication` no Android Studio e rode a configuração `app`.
+
+## Como testar
+
+Hoje o que dá para testar é a **compilação e a camada de dados local** — ainda não há fluxo de loja na tela:
+
+1. `cd MyApplication && ./gradlew assembleDebug` — esperado: build OK e APK de debug gerado. Isso valida que a camada Room (entidade, DAO e banco) compila com KSP.
+2. `cd MyApplication && ./gradlew installDebug` e abra o app no emulador/aparelho — esperado: abre a tela base do template do Android Studio (`"Hello Android!"` com navegação Home/Favorites/Profile). **Não há listagem de produtos na tela ainda** — a `MainActivity.kt` é o template e não usa o Room.
+3. Os dados de exemplo estão em `data/local/SeedData.kt` (5 vinhos fictícios), prontos para popular o banco — mas ainda não são carregados na abertura do app.
+
+## O que ainda falta para virar app completo
+
+Seja explícito: hoje isto é **só a camada de dados local**, não um app de loja testável de ponta a ponta. Falta:
+
+- **Tela de listagem** ligada ao Room (exibir os produtos de `ProdutoDao.getAllProdutos()`).
+- **Repository + ViewModel** entre o DAO e a UI (o handover original previa, mas não existe no código atual).
+- **Seed na primeira abertura**: chamar `SeedData.produtos` para inserir os exemplos quando o banco estiver vazio.
+- **Sincronização com o backend** (os nomes de colunas já espelham o servidor em C# para facilitar esse passo).
+
+Nada disso foi inventado neste PR: o seed e o roteiro acima foram adicionados sem alterar a `MainActivity.kt` nem o comportamento atual do app.
 
 ## Decisões técnicas
 
