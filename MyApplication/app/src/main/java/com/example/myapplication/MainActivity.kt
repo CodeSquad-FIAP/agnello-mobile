@@ -20,15 +20,32 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.room.Room
+import com.example.myapplication.data.local.AppDatabase
+import com.example.myapplication.data.repository.ProdutoRepository
+import com.example.myapplication.ui.produtos.ProdutoListScreen
+import com.example.myapplication.ui.produtos.ProdutoViewModel
 import com.example.myapplication.ui.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Banco local (Room) + Repository + ViewModel da listagem de produtos.
+        // O banco é criado na primeira abertura; o seed dos exemplos acontece
+        // no ProdutoViewModel, só quando a tabela está vazia.
+        val database = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java,
+            "agnello.db"
+        ).build()
+        val repository = ProdutoRepository(database.produtoDao())
         setContent {
             MyApplicationTheme {
-                MyApplicationApp()
+                val produtoViewModel: ProdutoViewModel =
+                    viewModel(factory = ProdutoViewModel.Factory(repository))
+                MyApplicationApp(produtoViewModel)
             }
         }
     }
@@ -36,7 +53,7 @@ class MainActivity : ComponentActivity() {
 
 @PreviewScreenSizes
 @Composable
-fun MyApplicationApp() {
+fun MyApplicationApp(produtoViewModel: ProdutoViewModel? = null) {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
 
     NavigationSuiteScaffold(
@@ -57,10 +74,17 @@ fun MyApplicationApp() {
         }
     ) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Greeting(
-                name = "Android",
-                modifier = Modifier.padding(innerPadding)
-            )
+            if (currentDestination == AppDestinations.HOME && produtoViewModel != null) {
+                ProdutoListScreen(
+                    viewModel = produtoViewModel,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            } else {
+                Greeting(
+                    name = "Android",
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
         }
     }
 }
